@@ -38,12 +38,13 @@ on fs
     chmod 0664 /dev/ion
     chown system system /dev/ion
     install_keyring
-
-    setprop crypto.ready 1
+    # NOTE: crypto.ready is deliberately NOT set here. The qcom_decrypt
+    # package (init.recovery.qcom_decrypt.rc -> prepdecrypt.sh) sets it after
+    # it has patched ro.build.version.release / security_patch. Setting it
+    # early would start qseecomd/keymaster with stale props and break FBE.
 
 on boot
     # Workaround for adb not coming up
-    setprop sys.usb.config mtp,adb
     setprop sys.usb.config adb
 
     # Enable OTG

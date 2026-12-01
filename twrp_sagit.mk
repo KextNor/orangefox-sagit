@@ -20,9 +20,12 @@
 PRODUCT_RELEASE_NAME := sagit
 DEVICE_PATH := device/xiaomi/$(PRODUCT_RELEASE_NAME)
 
-# OrangeFox fox_12.1 standard inherit chain
-$(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
+# OrangeFox fox_16.0 product inherit chain.
+# core_64_bit_only.mk must be inherited before base.mk (base.mk pulls in
+# base_system.mk, which does "ro.zygote?=zygote32"); doing it the other way
+# round silently drops the 64-bit-only zygote settings.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
 $(call inherit-product, $(DEVICE_PATH)/device.mk)
 
 # Inherit from twrp common (OrangeFox uses vendor/twrp/config/common.mk)

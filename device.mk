@@ -9,6 +9,15 @@ LOCAL_PATH := device/xiaomi/sagit
 # Shipping API (MI 6 launched with Android 7.1.1 / API 25)
 PRODUCT_SHIPPING_API_LEVEL := 25
 
+# Copy the device recovery ramdisk overlay (init.recovery.*.rc, ueventd.qcom.rc,
+# keymaster/gatekeeper service blobs, vendor libs) into the recovery root.
+# vendor/twrp/config/common.mk does NOT do this automatically; every
+# fox_16.0 device tree must copy its own recovery/root/.
+ifneq ($(wildcard $(LOCAL_PATH)/recovery/root/.),)
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/recovery/root/,$(TARGET_COPY_OUT_RECOVERY)/root/)
+endif
+
 # TWRP / OrangeFox build flags
 # NOTE: TW_THEME must be in product-level mk, NOT BoardConfig.mk
 TW_THEME := portrait_hdpi

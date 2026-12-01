@@ -17,8 +17,8 @@ body:
     id: version
     attributes:
       label: 使用的版本
-      description: Release 标签或文件名，例如 Fix1-v12.0_1-sagit
-      placeholder: Fix1-v12.0_1-sagit
+      description: Release 标签或文件名，例如 Fix1-fox_16.0-sagit
+      placeholder: Fix1-fox_16.0-sagit
     validations:
       required: true
 

@@ -3,11 +3,11 @@
 >
 > **维护者：ZiLing_Fox** —— 遇到任何问题千万要提 [Issue](https://github.com/KextNor/orangefox-sagit/issues/new?template=bug_report.yml) 告诉开发者，不然就没法修 bug 了 xwx
 
-# OrangeFox Recovery R12 for Xiaomi Mi 6 (sagit)
+# OrangeFox Recovery for Xiaomi Mi 6 (sagit)
 
-非官方（Unofficial）的 OrangeFox Recovery R12 构建，设备树 + GitHub Actions 自动编译。
+非官方（Unofficial）的 OrangeFox Recovery 构建，设备树 + GitHub Actions 自动编译。
 
-- 源码基线：OrangeFox `fox_12.1`（`FOX_INTERNAL_RELEASE = R12.0`）
+- 源码基线：OrangeFox `fox_16.0`（`FOX_INTERNAL_RELEASE = R12.0`）
 - 版本号：`R12.0_1`
 - 维护者：ZiLing_Fox
 - 所有 polaris 的功能和改进同步应用到 sagit
@@ -98,7 +98,7 @@ fastboot boot OrangeFox-R12.0_1-Unofficial-sagit.img
 |------|-------------|
 | 卡在 `sending 'recovery'` | 换 USB 2.0 口、原装线，或改用方式 C |
 | 刷入成功但按键进不去、黑屏重启 | 用方式 C 临时启动后，在 Recovery 内刷入镜像 |
-| 能进 Recovery 但看不到内部存储 | `/data` 未能解密。sagit 是 keymaster 3.0（msm8998 硬件限制），对 Android 12+ ROM 的 FBE 可能不兼容 |
+| 能进 Recovery 但看不到内部存储 | `/data` 未能解密。sagit 是 keymaster 3.0（msm8998 硬件限制），对上较高版本 ROM 的 FBE 可能不兼容 |
 | 刷完重启又变成官方 Recovery | MIUI/HyperOS 会还原 recovery，刷完请立即进入并刷一次 OrangeFox zip |
 | 类原生 ROM 覆盖 Recovery | LineageOS / RisingOS / Pixel Experience 等刷完 ROM 后会刷回自己的 recovery，需用方式 C 临时启动后固化 |
 
@@ -114,7 +114,7 @@ fastboot boot OrangeFox-R12.0_1-Unofficial-sagit.img
 |------|-----|
 | 发行版本 | R12.0_1 |
 | 构建类型 | Unofficial |
-| 源码分支 | fox_12.1 |
+| 源码分支 | fox_16.0 |
 | 维护者 | ZiLing_Fox |
 | SoC | Qualcomm MSM8998 Snapdragon 835 |
 | 分区表 | A-only（非动态分区） |
@@ -169,10 +169,10 @@ fastboot boot OrangeFox-R12.0_1-Unofficial-sagit.img
 mkdir ~/OrangeFox_sync && cd ~/OrangeFox_sync
 git clone https://gitlab.com/OrangeFox/sync.git
 cd sync
-./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
+./orangefox_sync.sh --branch 16.0 --path ~/fox_16.0
 
 # 放置设备树
-cd ~/fox_12.1
+cd ~/fox_16.0
 git clone https://gitlab.com/OrangeFox/device/sagit.git -b fox_9.0 device/xiaomi/sagit
 # 然后把本仓库的文件覆盖进去（BoardConfig.mk / twrp_sagit.mk / device.mk / ...）
 
@@ -181,7 +181,7 @@ export ALLOW_MISSING_DEPENDENCIES=true
 export FOX_BUILD_DEVICE=sagit
 export LC_ALL="C"
 source build/envsetup.sh
-lunch twrp_sagit-eng
+lunch twrp_sagit-bp2a-eng
 mka adbd recoveryimage
 ```
 
@@ -198,7 +198,7 @@ mka adbd recoveryimage
 ## 六、Credits
 
 - [OrangeFox Recovery Project](https://gitlab.com/OrangeFox)
-- 官方设备树：[sagit fox_9.0](https://gitlab.com/OrangeFox/device/sagit)（改造为 fox_12.1 构建）
+- 官方设备树：[sagit fox_9.0](https://gitlab.com/OrangeFox/device/sagit)（改造为 fox_16.0 构建）
 
 ## 七、License
 

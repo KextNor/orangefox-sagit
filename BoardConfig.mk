@@ -94,7 +94,7 @@ TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 TARGET_COPY_OUT_VENDOR := vendor
 
-# Allow duplicate kernel build rules (fox_12.1 needs this)
+# Allow duplicate kernel build rules (needed for the prebuilt-kernel override)
 BUILD_BROKEN_DUP_RULES := true
 
 # Recovery

@@ -78,5 +78,5 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
         export | grep "TARGET_" >> $FOX_BUILD_LOG_FILE
     fi
 
-# add_lunch_combo moved to COMMON_LUNCH_CHOICES in AndroidProducts.mk (fox_12.1 requirement)
+# add_lunch_combo moved to COMMON_LUNCH_CHOICES in AndroidProducts.mk (fox_16.0 requirement)
 fi
