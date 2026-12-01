@@ -25,7 +25,8 @@ TW_INCLUDE_NTFS_3G := true
 TW_USE_TOOLBOX := true
 TARGET_USES_LOGD := true
 TWRP_INCLUDE_LOGCAT := true
-TW_SCREEN_BLANK_ON_BOOT := true
+# NOTE: TW_SCREEN_BLANK_ON_BOOT is intentionally NOT set here.
+# It breaks the touch controller on sagit; BoardConfig.mk uses TW_NO_SCREEN_BLANK instead.
 
 # Crypto / FBE
 TW_USE_FSCRYPT_POLICY := 1

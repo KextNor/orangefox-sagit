@@ -89,21 +89,21 @@ jobs:
             repo --version
           } >"$log" 2>&1
 
-      - name: Sync OrangeFox sources (fox_12.1)
+      - name: Sync OrangeFox sources (fox_16.0)
         run: |
           export PATH=$HOME/.bin:$PATH
           cd $HOME
           git clone https://gitlab.com/OrangeFox/sync.git OrangeFox_sync
           cd OrangeFox_sync
-          ./orangefox_sync.sh --branch 12.1 --path $HOME/fox_12.1
+          ./orangefox_sync.sh --branch 16.0 --path $HOME/fox_16.0
           echo "=== Sync complete ==="
           df -h
 
       - name: Setup device tree
         run: |
-          cd $HOME/fox_12.1
+          cd $HOME/fox_16.0
           mkdir -p device/xiaomi
-          # sagit fox_9.0 tree is self-contained (no common tree dependency for R12)
+          # sagit fox_9.0 tree is self-contained (no common tree dependency).
           # Clone the official device tree directly
           git clone --depth=1 https://gitlab.com/OrangeFox/device/sagit.git -b fox_9.0 device/xiaomi/sagit
           # Copy our custom device tree files from this repo (overrides official)
@@ -120,7 +120,7 @@ jobs:
 
       - name: Customize theme (avatar + credits)
         run: |
-          cd $HOME/fox_12.1
+          cd $HOME/fox_16.0
           # 1) About 页面的维护者头像：主题资源 Default/About/maintainer.png
           echo "=== Avatar targets ==="
           find bootable/recovery/gui/theme -path "*About/maintainer.png" -print
@@ -148,7 +148,7 @@ jobs:
 
       - name: Build OrangeFox Recovery
         run: |
-          cd $HOME/fox_12.1
+          cd $HOME/fox_16.0
           set +e
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=sagit
@@ -157,7 +157,7 @@ jobs:
           source build/envsetup.sh
           echo "=== envsetup.sh done, exit: $? ==="
           echo "=== Running lunch ==="
-          lunch twrp_sagit-eng
+          lunch twrp_sagit-bp2a-eng
           echo "=== lunch done, exit: $? ==="
           echo "=== Starting build ==="
           mka adbd recoveryimage 2>&1 | tee build.log
@@ -170,28 +170,28 @@ jobs:
       - name: Show build output
         if: always()
         run: |
-          ls -lh $HOME/fox_12.1/out/target/product/sagit/*.img 2>/dev/null || echo "No .img files found"
-          ls -lh $HOME/fox_12.1/out/target/product/sagit/*.zip 2>/dev/null || echo "No .zip files found"
+          ls -lh $HOME/fox_16.0/out/target/product/sagit/*.img 2>/dev/null || echo "No .img files found"
+          ls -lh $HOME/fox_16.0/out/target/product/sagit/*.zip 2>/dev/null || echo "No .zip files found"
           echo "=== Exact image size (bytes) ==="
-          stat -c '%n %s' $HOME/fox_12.1/out/target/product/sagit/*.img 2>/dev/null || echo "n/a"
+          stat -c '%n %s' $HOME/fox_16.0/out/target/product/sagit/*.img 2>/dev/null || echo "n/a"
           echo "=== Last 100 lines of build log ==="
-          tail -100 $HOME/fox_12.1/build.log 2>/dev/null || echo "No build log"
+          tail -100 $HOME/fox_16.0/build.log 2>/dev/null || echo "No build log"
 
       - name: Collect artifacts
         if: always()
         run: |
           mkdir -p $GITHUB_WORKSPACE/artifacts
-          cp -f $HOME/fox_12.1/out/target/product/sagit/OrangeFox-*.img $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
-          cp -f $HOME/fox_12.1/out/target/product/sagit/OrangeFox-*.zip $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
-          cp -f $HOME/fox_12.1/out/target/product/sagit/OrangeFox-*.md5 $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
-          cp -f $HOME/fox_12.1/build.log $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
+          cp -f $HOME/fox_16.0/out/target/product/sagit/OrangeFox-*.img $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
+          cp -f $HOME/fox_16.0/out/target/product/sagit/OrangeFox-*.zip $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
+          cp -f $HOME/fox_16.0/out/target/product/sagit/OrangeFox-*.md5 $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
+          cp -f $HOME/fox_16.0/build.log $GITHUB_WORKSPACE/artifacts/ 2>/dev/null || true
           ls -lh $GITHUB_WORKSPACE/artifacts/
 
       - name: Upload build artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: OrangeFox-sagit
+          name: OrangeFox-sagit-fox16
           path: |
             artifacts/*.img
             artifacts/*.zip
@@ -228,7 +228,7 @@ jobs:
           # 统计已有 Fix 前缀的 release 数量，自动递增（与 polaris 完全一致）
           n=$(gh release list --limit 200 --json tagName --jq '[.[] | select(.tagName | startswith("Fix"))] | length')
           n=$((n+1))
-          tag="Fix${n}-v12.0_1-sagit"
+          tag="Fix${n}-fox_16.0-sagit"
 
           # 本次更新：列出上一个 Release 到当前提交之间的改动
           prev_tag=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)
@@ -240,6 +240,7 @@ jobs:
           if [ -z "$changes" ]; then
             changes="- 维护性更新，详见提交历史"
           fi
+          recovery_img=$(basename "$(find artifacts -maxdepth 1 -type f -name 'OrangeFox-*.img' -print -quit)")
 
           {
             echo "## 本次更新"
@@ -248,9 +249,9 @@ jobs:
             echo
             echo "## 说明"
             echo
-            echo "适用于 Xiaomi Mi 6（sagit）的 OrangeFox Recovery R12.0_1 非官方构建。"
+            echo "适用于 Xiaomi Mi 6（sagit）的 OrangeFox Recovery fox_16.0 实验性非官方构建。"
             echo
-            echo "- 源码基线：OrangeFox \`fox_12.1\`（FOX_INTERNAL_RELEASE R12.0）"
+            echo "- 源码基线：OrangeFox \`fox_16.0\`（上游 FOX_INTERNAL_RELEASE 仍为 R12.0）"
             echo "- 维护者：ZiLing_Fox"
             echo "- 构建：GitHub Actions / ubuntu-22.04 / commit ${GITHUB_SHA}"
             echo
@@ -258,7 +259,7 @@ jobs:
             echo
             echo '```bash'
             echo "fastboot erase recovery"
-            echo "fastboot flash recovery OrangeFox-R12.0_1-Unofficial-sagit.img"
+            echo "fastboot flash recovery ${recovery_img}"
             echo "fastboot reboot recovery"
             echo '```'
             echo
@@ -269,5 +270,5 @@ jobs:
 
           echo "Creating release: $tag"
           gh release create "$tag" "${ALL_ASSETS[@]}" \
-            --title "OrangeFox R12.0_1 (${tag}) - Xiaomi Mi 6 (sagit)" \
+            --title "OrangeFox fox_16.0 Experimental (${tag}) - Xiaomi Mi 6 (sagit)" \
             --notes-file release-notes.md
