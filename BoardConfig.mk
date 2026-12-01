@@ -97,6 +97,13 @@ TARGET_COPY_OUT_VENDOR := vendor
 # Allow duplicate kernel build rules (fox_12.1 needs this)
 BUILD_BROKEN_DUP_RULES := true
 
+# recovery/root ships prebuilt ELF blobs (qseecomd/keymaster/gatekeeper and the
+# vendor/lib64 .so set) that have to be copied via PRODUCT_COPY_FILES. Without
+# this exemption the build aborts with:
+#   found ELF prebuilt in PRODUCT_COPY_FILES, use cc_prebuilt_* instead.
+# sdm845-common sets the same flag.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+
 # Recovery
 BOARD_HAS_LARGE_FILESYSTEM := true
 BOARD_HAS_NO_SELECT_BUTTON := true
