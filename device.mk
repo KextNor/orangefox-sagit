@@ -9,6 +9,15 @@ LOCAL_PATH := device/xiaomi/sagit
 # Shipping API (MI 6 launched with Android 7.1.1 / API 25)
 PRODUCT_SHIPPING_API_LEVEL := 25
 
+# Copy the device recovery ramdisk overlay (init.recovery.*.rc, ueventd.qcom.rc,
+# keymaster/gatekeeper blobs, vendor libs) into the recovery root. Without this
+# the device init never runs, so /dev/block/bootdevice is never created and
+# every fstab entry (system/vendor/data/...) fails to resolve.
+ifneq ($(wildcard $(LOCAL_PATH)/recovery/root/.),)
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/recovery/root/,$(TARGET_COPY_OUT_RECOVERY)/root/)
+endif
+
 # TWRP / OrangeFox build flags
 # NOTE: TW_THEME must be in product-level mk, NOT BoardConfig.mk
 TW_THEME := portrait_hdpi
@@ -25,7 +34,9 @@ TW_INCLUDE_NTFS_3G := true
 TW_USE_TOOLBOX := true
 TARGET_USES_LOGD := true
 TWRP_INCLUDE_LOGCAT := true
-TW_SCREEN_BLANK_ON_BOOT := true
+# NOTE: TW_SCREEN_BLANK_ON_BOOT must NOT be set on sagit. It blanks the panel
+# at boot and the touch controller stops reporting events afterwards, which
+# looks like a hang. BoardConfig.mk uses TW_NO_SCREEN_BLANK instead.
 
 # Crypto / FBE
 TW_USE_FSCRYPT_POLICY := 1

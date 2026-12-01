@@ -27,6 +27,13 @@
 
 on early-init
     mkdir /firmware 0771 system system
+    # msm8998 dwc3 UDC; the bootloader value overrides this below.
+    setprop sys.usb.controller a800000.dwc3
+
+# The kernel cmdline carries androidboot.usbcontroller=a800000.dwc3. Without
+# this handler sys.usb.controller stays empty and the USB gadget never binds.
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
 
 on fs
     wait /dev/block/platform/soc/1da4000.ufshc

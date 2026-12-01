@@ -115,6 +115,11 @@ jobs:
           cp -f $GITHUB_WORKSPACE/vendorsetup.sh device/xiaomi/sagit/
           cp -f $GITHUB_WORKSPACE/recovery.fstab device/xiaomi/sagit/
           cp -f $GITHUB_WORKSPACE/system.prop device/xiaomi/sagit/
+          # Use THIS repo's recovery/root (init rc + keymaster/gatekeeper blobs).
+          # The upstream fox_9.0 copy must be replaced, not overlaid: on fox_16.0
+          # its real sbin/ dir breaks the /sbin -> /system/bin symlink.
+          rm -rf device/xiaomi/sagit/recovery
+          cp -rf $GITHUB_WORKSPACE/recovery device/xiaomi/sagit/recovery
           echo "=== Device tree setup complete ==="
           ls -la device/xiaomi/sagit/
 

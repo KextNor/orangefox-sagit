@@ -40,6 +40,13 @@ fastboot flash recovery OrangeFox-R12.0_1-Unofficial-sagit.img
 fastboot reboot recovery
 ```
 
+> **关键一步：进 Recovery 后一定要再刷一次 `.zip`（或开启「激进关闭原厂 Recovery 还原」）。**
+> 类原生 ROM（LineageOS 等）在 `/system` 里带着 `recovery-from-boot.p`，每次正常开机都会把
+> recovery 分区还原成 ROM 自带的 Recovery。fastboot 刷 img 只覆盖分区、不会改 ROM，
+> 所以会出现"有时是 OrangeFox、有时又变回 LOS Recovery"。只有刷一次 zip（安装器会删除
+> `recovery-from-boot.p` / 改掉 `install-recovery.sh`）或开启上面的设置，才会真正固定下来。
+> 另外 fastboot 刷完请用**按键组合**进 Recovery，不要直接重启进系统。
+
 ### 4. 方式 B：刷 zip（已有 Recovery 时最稳）
 
 把 `.zip` 拷进手机，在现有 Recovery 里直接选它安装。
@@ -100,7 +107,8 @@ fastboot boot OrangeFox-R12.0_1-Unofficial-sagit.img
 | 刷入成功但按键进不去、黑屏重启 | 用方式 C 临时启动后，在 Recovery 内刷入镜像 |
 | 能进 Recovery 但看不到内部存储 | `/data` 未能解密。sagit 是 keymaster 3.0（msm8998 硬件限制），对 Android 12+ ROM 的 FBE 可能不兼容 |
 | 刷完重启又变成官方 Recovery | MIUI/HyperOS 会还原 recovery，刷完请立即进入并刷一次 OrangeFox zip |
-| 类原生 ROM 覆盖 Recovery | LineageOS / RisingOS / Pixel Experience 等刷完 ROM 后会刷回自己的 recovery，需用方式 C 临时启动后固化 |
+| 类原生 ROM 覆盖 Recovery（"有时能进、有时变回 LOS Recovery"） | LineageOS / RisingOS / Pixel Experience 在 `/system/recovery-from-boot.p` 里带有 ROM 自带的 recovery，每次正常开机都会还原。fastboot 刷 img 不会改 ROM，所以必须：① 进 OrangeFox 后刷一次 `.zip`（安装器会删除 `recovery-from-boot.p`），或 ② 在 OrangeFox 高级设置里开启「激进关闭原厂 Recovery 还原」 |
+| 开机卡第一屏 / 黑屏但机器在跑 | 多为显示/触摸控制器问题或分区未挂载。本版已移除 sagit 上的 `TW_SCREEN_BLANK_ON_BOOT`，并确保 `recovery/root` 被打包（创建 `/dev/block/bootdevice`），请在最新构建上复测 |
 
 ### 12. 回退
 
