@@ -125,4 +125,7 @@ TW_INCLUDE_FUSE_EXFAT := true
 # TW_INCLUDE_NTFS_3G := true
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_FBE := true
+# A16: use the QCOM twrp-common decryption flow (qseecomd + keymaster/gatekeeper
+# services are started from init.recovery.qcom_decrypt.rc at runtime).
+BOARD_USES_QCOM_FBE_DECRYPTION := true
 #

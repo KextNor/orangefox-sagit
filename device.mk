@@ -33,6 +33,19 @@ TW_USE_FSCRYPT_POLICY := 1
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 
+# A16 QCOM FBE decryption
+# The QCOM twrp-common tree (device/qcom/twrp-common) provides the
+# qcom_decrypt package and init.recovery.qcom_decrypt.rc, which starts
+# qseecomd plus the matching keymaster/gatekeeper service at runtime.
+PRODUCT_PACKAGES += \
+    qcom_decrypt \
+    android.system.keystore2
+
+# sagit ships keymaster 3.0 (msm8998 / MIUI vendor blobs)
+OF_DEFAULT_KEYMASTER_VERSION := 3.0
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.fox.keymaster_version=3
+
 # Decryption libraries
 TARGET_RECOVERY_DEVICE_MODULES += \
     libion \
